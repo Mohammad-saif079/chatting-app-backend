@@ -1,7 +1,8 @@
-import http from "http"
 import app from "./src/app.js"
-import dotenv from "dotenv"
 import { connectDB } from "./src/config/db.js"
+import dotenv from "dotenv"
+import http from "http"
+
 // import { Server } from "socket.io"
 
 dotenv.config()
@@ -28,8 +29,12 @@ const PORT = process.env.PORT
 
 //connecting to database
 
-connectDB()
+app.get("/", (req,res)=>{
+    res.send("Hello World")
+})
 
-server.listen(PORT, () => {
-    console.log(`srever running on port ${PORT}`)
+// connectDB()
+
+server.listen(PORT || 8000, () => {
+    console.log(`srever running on port ${PORT || 8000}`)
 })
