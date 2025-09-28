@@ -127,4 +127,4 @@ export const logoutuser = async (req, res) => {
         })
     }
 
-}
+} 
