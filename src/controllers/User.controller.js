@@ -52,9 +52,25 @@ export const authenticateUser = async (req, res) => {
     const { username, password } = req.body;
     const user = await User.findOne({ username })
 
-    res.json({
-        user
-    })
-    // this code is written by saif in his branch
+    if (!user) {
+        return res.status(200).json({
+            sucess: false,
+            message: "user not found"
+        })
+    }
 
+    const isMatch = await bcrypt.compare(password, user.password)
+    if (!isMatch) {
+        return res.status(200).json({
+            sucess: false,
+            message: "invalid credentials"
+        })
+    }
+
+    const token = await generateToken(user._id)
+    return res.status(200).json({
+        sucess: true,
+        message: "user authenticated",
+        token
+    })  
 }
