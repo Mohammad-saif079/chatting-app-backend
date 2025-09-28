@@ -9,7 +9,7 @@ export const createUser = async (req, res) => {
         const { fullname, username, password } = req.body
 
         if (fullname.trim() == "" || username.trim() == "" || password.trim() == "") {
-            return res.json({
+            return res.status(200).json({
                 sucess: false,
                 message: "fucking data"
             })
@@ -18,7 +18,7 @@ export const createUser = async (req, res) => {
         const data = await User.findOne({ username })
 
         if (data) {
-            return res.json({
+            return res.status(200).json({
                 sucess: false,
                 message: "user already exists"
             })
@@ -31,14 +31,14 @@ export const createUser = async (req, res) => {
             fullname, username, password: hashedpassword
         })
         const token = await generateToken(user._id)
-        return res.json({
+        return res.status(200).json({
             sucess: true,
             message: "user sucessfully created",
             token
         })
     }
     catch (err) {
-        return res.json({
+        return res.status(200).json({
             sucess: false,
             message: "server error"
         })
@@ -52,9 +52,25 @@ export const authenticateUser = async (req, res) => {
     const { username, password } = req.body;
     const user = await User.findOne({ username })
 
-    res.json({
-        user
-    })
+    if (!user) {
+        return res.status(200).json({
+            sucess: false,
+            message: "invalid credentials"
+        })
+    }
 
+    const isMatch = await bcrypt.compare(password, user.password)
+    if (!isMatch) {
+        return res.status(200).json({
+            sucess: false,
+            message: "invalid credentials"
+        })
+    }
 
+    const token = await generateToken(user._id)
+    return res.status(200).json({
+        sucess: true,
+        message: "user authenticated",
+        token
+    })  
 }
