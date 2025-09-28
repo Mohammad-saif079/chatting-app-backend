@@ -55,7 +55,7 @@ export const authenticateUser = async (req, res) => {
     if (!user) {
         return res.status(200).json({
             sucess: false,
-            message: "user not found"
+            message: "invalid credentials"
         })
     }
 
