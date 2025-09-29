@@ -1,6 +1,6 @@
 import { body, check, validationResult } from "express-validator";
 
-import User from "../src/models/User.model.js";
+import User from "../models/User.model.js";
 
 const suggestUserNames = async (username) => {
   const suggestion = [];
@@ -28,12 +28,7 @@ export const userValidationRules = [
     .withMessage("Username is required")
     .isLength({ min: 3 })
     .withMessage("Username must be atlest 3 characters")
-    .custom(async (username) => {
-      const existingUser = await User.findOne({ username });
-      if (existingUser) {
-        throw new Error("User Name Already Exist");
-      }
-    }),
+  ,
   body("email")
     .trim()
     .notEmpty()
@@ -59,7 +54,7 @@ export const userValidationRules = [
     .notEmpty()
     .withMessage("Confirm Password is required")
     .custom((value, { req }) => {
-         const confirm = value || req.body.ConfirmPassword;
+      const confirm = value || req.body.ConfirmPassword;
       if (confirm !== req.body.password) {
         throw new Error("Password not match");
       }
@@ -76,29 +71,31 @@ export const userValidationRules = [
     .withMessage("Profile picture must be a valid URL"),
 ];
 
-
 // Middleware Handler
 
+export const validateUserMiddleWare = async (req, res, next) => {
+  const errors = validationResult(req);
 
-export const validateUserMiddleWare =async (req,res,next)=>{
-    const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    const message = errors.array().map((err) => err.msg);
+    return res.status(400).json({ success: false, erros: message });
+  }
 
-    if(!errors.isEmpty()){
+  // Check if username already exis
+  const { username } = req.body;
 
-        const message = errors.array().map(err=>err.msg)
-        return res.status(400).json({success:false,erros:message})
-    }
+  const existingUser = await User.findOne({ username });
 
-    // Check if username already exis
-    const {username} = req.body;
+  if (existingUser) {
+    const suggestions = await suggestUserNames(username);
+    return res
+      .status(400)
+      .json({
+        success: false,
+        message: "Username already exists",
+        suggestions,
+      });
+  }
 
-    const existingUser = await User.findOne({username});
-
-    if(existingUser){
-        const suggestions = await suggestUserNames(username);
-        return res.status(400).json({success:false,message:"Username already exists", suggestions})
-    }
-
-
-    next()
- }
+  next();
+};

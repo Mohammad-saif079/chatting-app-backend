@@ -70,7 +70,7 @@ export const authenticateUser = async (req, res) => {
             })
         }
         user.isLogged = true
-        user.save()
+       await user.save()
         const token = await generateToken(user._id)
         return res.status(200).json({
             sucess: true,
