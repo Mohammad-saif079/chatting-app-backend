@@ -1,56 +1,48 @@
-import { ExpressValidator } from "express-validator";
 import User from "../models/User.model.js"
 import bcrypt from "bcrypt"
 import { generateToken } from "../utils/genToken.js"
 import mongoose from "mongoose";
 
-//This route is used to create a user or add a user in the database
-
 export const createUser = async (req, res) => {
     try {
 
-        const { fullname, username, password } = req.body
+        const { fullname, username, password,email } = req.body
 
-        if (fullname.trim() == "" || username.trim() == "" || password.trim() == "") {
-            return res.status(200).json({
-                sucess: false,
-                message: "fucking data"
-            })
-        }
 
-        const data = await User.findOne({ username })
-
-        if (data) {
-            return res.status(200).json({
-                sucess: false,
-                message: "user already exists"
-            })
-        }
 
         const salt = await bcrypt.genSalt(10)
         const hashedpassword = await bcrypt.hash(password, salt)
+        
 
+        
         const user = await User.create({
-            fullname, username, password: hashedpassword, isLogged: true
+            fullname, username, email, password: hashedpassword, isLogged: false
         })
         const token = await generateToken(user._id)
-        return res.status(200).json({
-            sucess: true,
-            message: "user sucessfully created",
-            token
-        })
+        
+        return res.status(201).json({
+          success: true,
+          message: "user sucessfully created",
+          token,
+          user: {
+            id: user._id,
+            fullname: user.fullname,
+            username: user.username,
+            email: user.email,
+            profilePic: user.profilePic,
+            bio: user.bio,
+          },
+        });
     }
     catch (err) {
-        return res.status(200).json({
+        return res.status(500).json({
             sucess: false,
             message: "server error"
         })
     }
 
-
 }
 
-//This route is used to authenticate a user or helps to login thier account 
 
 export const authenticateUser = async (req, res) => {
     try {
@@ -115,7 +107,7 @@ export const logoutuser = async (req, res) => {
             })
         }
         user.isLogged = false
-        user.save()
+       await user.save() //error fix
         return res.json({
             sucess: true,
             message: "user logout sucessfull"

@@ -1,9 +1,11 @@
+import { authenticateUser, createUser, logoutuser } from "../controllers/User.controller.js"
+import { userValidationRules, validateUserMiddleWare } from "../../middleware/validateUser.js"
+
 import express from "express"
-import { createUser,authenticateUser,logoutuser } from "../controllers/User.controller.js"
 
 const router = express.Router()
 
-router.post("/createuser",createUser)
+router.post("/createuser",userValidationRules,validateUserMiddleWare,createUser)
 router.post("/authuser",authenticateUser)
 router.post("/logout",logoutuser)
 
