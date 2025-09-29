@@ -33,8 +33,8 @@ app.get("/", (req,res)=>{
     res.send("Hello World")
 })
 
-// connectDB()
+connectDB()
 
-server.listen(PORT || 8000, () => {
-    console.log(`srever running on port ${PORT || 8000}`)
+server.listen(PORT, () => {
+    console.log(`srever running on port ${PORT}`)
 })
