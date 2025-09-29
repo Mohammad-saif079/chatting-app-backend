@@ -1,7 +1,8 @@
+import { ExpressValidator } from "express-validator";
 import User from "../models/User.model.js"
 import bcrypt from "bcrypt"
 import { generateToken } from "../utils/genToken.js"
-import mongoose from "mongoose"
+import mongoose from "mongoose";
 
 //This route is used to create a user or add a user in the database
 
