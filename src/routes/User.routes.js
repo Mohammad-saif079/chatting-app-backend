@@ -1,10 +1,24 @@
-import express from "express"
-import { createUser,authenticateUser,logoutuser } from "../controllers/User.controller.js"
+import {
+  authenticateUser,
+  createUser,
+  logoutuser,
+} from "../controllers/User.controller.js";
+import {
+  userValidationRules,
+  validateUserMiddleWare,
+} from "../middleware/validateUser.js";
 
-const router = express.Router()
+import express from "express";
 
-router.post("/createuser",createUser)
-router.post("/authuser",authenticateUser)
-router.post("/logout",logoutuser)
+const router = express.Router();
+
+router.post(
+  "/createuser",
+  userValidationRules,
+  validateUserMiddleWare,
+  createUser
+);
+router.post("/authuser", authenticateUser);
+router.post("/logout", logoutuser);
 
 export default router;
