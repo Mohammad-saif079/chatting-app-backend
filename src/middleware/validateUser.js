@@ -1,4 +1,4 @@
-import { body, check, validationResult } from "express-validator";
+import { body, validationResult } from "express-validator";
 
 import User from "../models/User.model.js";
 
@@ -6,7 +6,7 @@ const suggestUserNames = async (username) => {
   const suggestion = [];
 
   for (let i = 1; i <= 3; i++) {
-    const newUserName = `${username}${Math.floor(Math.random() * 1000)} `;
+    const newUserName = `${username}_${Math.floor(Math.random() * 1000)} `;
 
     const exists = await User.findOne({ username: newUserName });
 
@@ -78,7 +78,7 @@ export const validateUserMiddleWare = async (req, res, next) => {
 
   if (!errors.isEmpty()) {
     const message = errors.array().map((err) => err.msg);
-    return res.status(400).json({ success: false, erros: message });
+    return res.status(400).json({ success: false, erros: message, errorcode: 0 });
   }
 
   // Check if username already exis
@@ -94,6 +94,7 @@ export const validateUserMiddleWare = async (req, res, next) => {
         success: false,
         message: "Username already exists",
         suggestions,
+        errorcode: 456
       });
   }
 

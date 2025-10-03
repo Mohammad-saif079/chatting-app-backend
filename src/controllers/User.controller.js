@@ -6,32 +6,33 @@ import mongoose from "mongoose";
 export const createUser = async (req, res) => {
     try {
 
-        const { fullname, username, password,email } = req.body
+        const { fullname, username, password, email } = req.body
 
 
 
         const salt = await bcrypt.genSalt(10)
         const hashedpassword = await bcrypt.hash(password, salt)
-        
 
-        
+
+
         const user = await User.create({
-            fullname, username, email, password: hashedpassword, isLogged: false
+            fullname, username, email, password: hashedpassword, isLogged: true
         })
-        const token = await generateToken(user._id)
-        
+        const token = await generateToken(user._id);
+
         return res.status(201).json({
-          success: true,
-          message: "user sucessfully created",
-          token,
-          user: {
-            id: user._id,
-            fullname: user.fullname,
-            username: user.username,
-            email: user.email,
-            profilePic: user.profilePic,
-            bio: user.bio,
-          },
+            success: true,
+            message: "user sucessfully created",
+            token,
+            user: {
+                id: user._id,
+                fullname: user.fullname,
+                username: user.username,
+                email: user.email,
+                profilePic: user.profilePic,
+                bio: user.bio,
+                lastSeen: user.lastSeen
+            },
         });
     }
     catch (err) {
@@ -47,7 +48,12 @@ export const createUser = async (req, res) => {
 export const authenticateUser = async (req, res) => {
     try {
         const { username, password } = req.body;
-        const user = await User.findOne({ username })
+        const user = await User.findOne({
+            $or: [
+                { email: username },
+                { username }
+            ]
+        });
 
         if (!user) {
             return res.status(200).json({
@@ -70,7 +76,7 @@ export const authenticateUser = async (req, res) => {
             })
         }
         user.isLogged = true
-       await user.save()
+        await user.save()
         const token = await generateToken(user._id)
         return res.status(200).json({
             sucess: true,
@@ -96,7 +102,8 @@ export const logoutuser = async (req, res) => {
         const user = await User.findOne({
             $or: [
                 { _id: mongoose.Types.ObjectId.isValid(_id) ? _id : null },
-                { username }
+                { username },
+                { email: username }
             ]
         });
 
@@ -107,16 +114,16 @@ export const logoutuser = async (req, res) => {
             })
         }
         user.isLogged = false
-       await user.save() //error fix
+        await user.save() //error fix
         return res.json({
             sucess: true,
             message: "user logout sucessfull"
         })
     }
-    catch(err){
+    catch (err) {
         return res.status(200).json({
-            sucess:false,
-            message:"server error"
+            sucess: false,
+            message: "server error"
         })
     }
 

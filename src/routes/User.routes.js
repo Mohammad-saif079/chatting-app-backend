@@ -18,6 +18,7 @@ router.post(
   validateUserMiddleWare,
   createUser
 );
+
 router.post("/authuser", authenticateUser);
 router.post("/logout", logoutuser);
 
