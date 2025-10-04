@@ -25,7 +25,7 @@ the backend store this data in the MongoDB database after hashing the password l
 ```
 "$2b$10$tAGLRsALaFmKA4.vaJJXmO8ZdbzcC90iK/43yqW0boPZBM/XvRZTa"
 ```
-and return response like this with status code 201
+and return response like this with status code **201**
 ```
 {
   "success": true,
