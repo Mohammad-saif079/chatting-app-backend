@@ -42,7 +42,7 @@ and return response like this with status code **201** and a **JWT Token** which
   }
 }
 ```
-But if a User tries to create an account wih a Email that already exist in the Database get an error with errorcode **0** 
+else if a User tries to create an account wih a Email that already exist in the Database get an error with errorcode **0** 
 ```
 {
   "success": false,
@@ -52,7 +52,6 @@ But if a User tries to create an account wih a Email that already exist in the D
   "errorcode": 0
 }
 ```
-else if User creates an account with different Email but a username that already exist gets an error of errorcode **456** and suggested usernames to try.
 
 ```
 {
