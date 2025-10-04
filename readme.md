@@ -25,7 +25,7 @@ the backend store this data in the MongoDB database after hashing the password l
 ```
 "$2b$10$tAGLRsALaFmKA4.vaJJXmO8ZdbzcC90iK/43yqW0boPZBM/XvRZTa"
 ```
-and return response like this with status code **201**
+and return response like this with status code **201** and a **JWT Token** which can be stored in Frontend localstorage
 ```
 {
   "success": true,
@@ -41,3 +41,28 @@ and return response like this with status code **201**
     "lastSeen": "2025-10-04T09:40:10.105Z"
   }
 }
+```
+But if a User tries to create an account wih a Email that already exist in the Database get an error with errorcode **0** 
+```
+{
+  "success": false,
+  "erros": [
+    "Email Already exists"
+  ],
+  "errorcode": 0
+}
+```
+But if User creates an account with different Email but a username that already exist gets an error of errorcode **456** and suggested usernames to try.
+
+```
+{
+  "success": false,
+  "message": "Username already exists",
+  "suggestions": [
+    "Saif_00749_86 ",
+    "Saif_00749_347 ",
+    "Saif_00749_673 "
+  ],
+  "errorcode": 456
+}
+```
