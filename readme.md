@@ -1,0 +1,43 @@
+# WhatsApp clone (Backend)
+A real-time chatting application built with **MERN stack** + **Socket.io**.
+## 🚀 Features
+- Real-time messaging
+- Online/offline status
+- JWT authentication
+- MongoDB database
+- One Device Login
+
+## API Docs
+
+### Create User Route **/user/createuser**
+
+Creates a new user in the Application client can send request in the body like this 
+
+```
+{
+    fullname:"Mr saif",
+    username:"Saif_00749",
+    email:"Saif@saif.com",
+    password:"abx@123"
+}
+```
+the backend store this data in the MongoDB database after hashing the password like this 
+```
+"$2b$10$tAGLRsALaFmKA4.vaJJXmO8ZdbzcC90iK/43yqW0boPZBM/XvRZTa"
+```
+and return response like this with status code 201
+```
+{
+  "success": true,
+  "message": "user sucessfully created",
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySUQiOiI2OGUwZWI3YTY4MTAzYTA3YzM0MTA3MDAiLCJpYXQiOjE3NTk1NzA4MTB9.6g74rxpiTjvwEa3AeRVozMiCmestxeOsjFes5Xps2r8",
+  "user": {
+    "id": "68e0eb7a68103a07c3410700",
+    "fullname": "Mr Saif",
+    "username": "saif_00749",
+    "email": "saif@celia.com",
+    "profilePic": "default",
+    "bio": "Hey there! I am using ChatApp 🚀",
+    "lastSeen": "2025-10-04T09:40:10.105Z"
+  }
+}
