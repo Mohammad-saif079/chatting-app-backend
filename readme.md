@@ -52,7 +52,7 @@ But if a User tries to create an account wih a Email that already exist in the D
   "errorcode": 0
 }
 ```
-But if User creates an account with different Email but a username that already exist gets an error of errorcode **456** and suggested usernames to try.
+else if User creates an account with different Email but a username that already exist gets an error of errorcode **456** and suggested usernames to try.
 
 ```
 {
