@@ -5,7 +5,7 @@ import mongoose from "mongoose";
 
 export const createUser = async (req, res) => {
     try {
-
+    
         const { fullname, username, password, email } = req.body
 
 

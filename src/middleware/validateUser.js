@@ -46,29 +46,7 @@ export const userValidationRules = [
     .withMessage("Password is Required")
     .isLength({ min: 6 })
     .withMessage("Password must be 6 Characters")
-    .matches(/[0-9]/)
-    .withMessage("Password Must contain at lesat one number")
-    .matches(/[A-Za-z]/)
-    .withMessage("Password must contain at least one letter"),
-  body("confirmpassword")
-    .notEmpty()
-    .withMessage("Confirm Password is required")
-    .custom((value, { req }) => {
-      const confirm = value || req.body.ConfirmPassword;
-      if (confirm !== req.body.password) {
-        throw new Error("Password not match");
-      }
-      return true;
-    }),
-  body("bio")
-    .optional()
-    .isLength({ max: 160 })
-    .withMessage("Bio cannot exceed 160 characters"),
-
-  body("profilePic")
-    .optional()
-    .isURL()
-    .withMessage("Profile picture must be a valid URL"),
+ 
 ];
 
 // Middleware Handler
@@ -78,7 +56,7 @@ export const validateUserMiddleWare = async (req, res, next) => {
 
   if (!errors.isEmpty()) {
     const message = errors.array().map((err) => err.msg);
-    return res.status(400).json({ success: false, erros: message, errorcode: 0 });
+    return res.status(200).json({ success: false, errors: message, errorcode: 0 });
   }
 
   // Check if username already exis
@@ -89,7 +67,7 @@ export const validateUserMiddleWare = async (req, res, next) => {
   if (existingUser) {
     const suggestions = await suggestUserNames(username);
     return res
-      .status(400)
+      .status(200)
       .json({
         success: false,
         message: "Username already exists",
