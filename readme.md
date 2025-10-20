@@ -66,3 +66,4 @@ else if the user tries with a different Email but uses a username that is alread
   "errorcode": 456
 }
 ```
+### Login Route **/user/authuser**

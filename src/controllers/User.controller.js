@@ -1,11 +1,12 @@
 import User from "../models/User.model.js"
 import bcrypt from "bcrypt"
 import { generateToken } from "../utils/genToken.js"
+import { signToken } from "../utils/signToken.js";
 import mongoose from "mongoose";
 
 export const createUser = async (req, res) => {
     try {
-    
+
         const { fullname, username, password, email } = req.body
 
 
@@ -47,6 +48,7 @@ export const createUser = async (req, res) => {
 
 export const authenticateUser = async (req, res) => {
     try {
+        console.log(req.body)
         const { username, password } = req.body;
         const user = await User.findOne({
             $or: [
@@ -58,21 +60,22 @@ export const authenticateUser = async (req, res) => {
         if (!user) {
             return res.status(200).json({
                 sucess: false,
-                message: "Invalid credentials"
+                message: "Invalid Username or Password"
+            })
+        }
+
+
+        const isMatch = await bcrypt.compare(password, user.password)
+        if (!isMatch) {
+            return res.status(200).json({
+                sucess: false,
+                message: "Invalid Username or Password"
             })
         }
         if (user.isLogged) {
             return res.status(200).json({
                 sucess: false,
                 message: "Account already logged in another device"
-            })
-        }
-
-        const isMatch = await bcrypt.compare(password, user.password)
-        if (!isMatch) {
-            return res.status(200).json({
-                sucess: false,
-                message: "Invalid credentials"
             })
         }
         user.isLogged = true
@@ -127,4 +130,29 @@ export const logoutuser = async (req, res) => {
         })
     }
 
-} 
+}
+
+export const isvaliduser = async (req, res) => {
+    try {
+        const { token } = req.body
+        const data = await signToken(token)
+        if (!data){
+            return res.json({
+                sucess:false,
+                message:"Not a Valid token"
+            })
+        }
+        return res.json({
+            sucess: true,
+            data,
+            message:"User token OK"
+        })
+
+    }
+    catch(err){
+        return res.json({
+            sucess:false,
+            message:"Server Error"
+        })
+    }
+}
