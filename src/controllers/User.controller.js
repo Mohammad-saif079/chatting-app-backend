@@ -25,15 +25,7 @@ export const createUser = async (req, res) => {
             success: true,
             message: "user sucessfully created",
             token,
-            user: {
-                id: user._id,
-                fullname: user.fullname,
-                username: user.username,
-                email: user.email,
-                profilePic: user.profilePic,
-                bio: user.bio,
-                lastSeen: user.lastSeen
-            },
+            user: user.select("-password")
         });
     }
     catch (err) {
@@ -85,7 +77,7 @@ export const authenticateUser = async (req, res) => {
             sucess: true,
             message: "user authenticated",
             token,
-            user_id: user._id
+            user: user.select("-password")
         })
     }
     catch (err) {
@@ -136,23 +128,41 @@ export const isvaliduser = async (req, res) => {
     try {
         const { token } = req.body
         const data = await signToken(token)
-        if (!data){
+        if (!data) {
             return res.json({
-                sucess:false,
-                message:"Not a Valid token"
+                sucess: false,
+                message: "Not a Valid token"
             })
         }
         return res.json({
             sucess: true,
             data,
-            message:"User token OK"
+            message: "User token OK"
+        })
+
+    }
+    catch (err) {
+        return res.json({
+            sucess: false,
+            message: "Server Error"
+        })
+    }
+}
+
+export const getAllusers = async (req, res) => {
+    try {
+        const users = await User.find({})
+        res.json({
+            sucess:true,
+            message:"GET all users sucess",
+            users
         })
 
     }
     catch(err){
         return res.json({
             sucess:false,
-            message:"Server Error"
+            message:"server error"
         })
     }
 }

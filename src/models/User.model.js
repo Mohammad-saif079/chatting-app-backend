@@ -27,6 +27,7 @@ const UserSchema = new mongoose.Schema(
     status: { type: Boolean, default: false },
     isLogged: { type: Boolean, default: false },
     lastSeen: { type: Date, default: Date.now },
+    isAdmin:{type:Boolean,default:false},
     contacts: [
       {
         userId: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
