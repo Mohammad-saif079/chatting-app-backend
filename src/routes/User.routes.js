@@ -3,7 +3,9 @@ import {
   createUser,
   logoutuser,
   isvaliduser,
-  getAllUsers
+  getAlladmins,
+  searchuser,
+  clearUnread
 } from "../controllers/User.controller.js";
 import {
   userValidationRules,
@@ -24,6 +26,8 @@ router.post(
 router.post("/authuser", authenticateUser);
 router.post("/logout", logoutuser);
 router.post("/valid", isvaliduser)
-router.post("/allusers", getAllUsers)
+router.post("/alladmins", getAlladmins)
+router.post("/searchuser", searchuser)
+router.post("/clearunread", clearUnread)
 
 export default router;

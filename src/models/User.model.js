@@ -31,8 +31,8 @@ const UserSchema = new mongoose.Schema(
     contacts: [
       {
         userId: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
-        addedAt: { type: Date, default: Date.now },
-      },
+        unreadmessages:{type:Number}
+      }
     ],
   },
   { timestamps: true }

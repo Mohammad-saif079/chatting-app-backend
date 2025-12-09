@@ -4,7 +4,7 @@ import User from "../models/User.model.js"
 export const signToken = async (Token) => {
    let data = ""
    jwt.verify(Token, process.env.SECRET, (err, decoded) => {
-      if (err) return console.error('invalid token:', err.message);
+      if (err) return false
       data = decoded
    });
    const user = await User.findOne({_id:data.userID})
