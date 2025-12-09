@@ -1,37 +1,31 @@
 import User from "../models/User.model.js"
 import bcrypt from "bcrypt"
 import { generateToken } from "../utils/genToken.js"
+import { signToken } from "../utils/signToken.js";
 import mongoose from "mongoose";
 
 export const createUser = async (req, res) => {
     try {
 
-        const { fullname, username, password,email } = req.body
+        const { fullname, username, password, email } = req.body
 
 
 
         const salt = await bcrypt.genSalt(10)
         const hashedpassword = await bcrypt.hash(password, salt)
-        
 
-        
+
+
         const user = await User.create({
-            fullname, username, email, password: hashedpassword, isLogged: false
+            fullname, username, email, password: hashedpassword, isLogged: true
         })
-        const token = await generateToken(user._id)
-        
+        const token = await generateToken(user._id);
+
         return res.status(201).json({
-          success: true,
-          message: "user sucessfully created",
-          token,
-          user: {
-            id: user._id,
-            fullname: user.fullname,
-            username: user.username,
-            email: user.email,
-            profilePic: user.profilePic,
-            bio: user.bio,
-          },
+            success: true,
+            message: "user sucessfully created",
+            token,
+            user
         });
     }
     catch (err) {
@@ -46,13 +40,29 @@ export const createUser = async (req, res) => {
 
 export const authenticateUser = async (req, res) => {
     try {
+
         const { username, password } = req.body;
-        const user = await User.findOne({ username })
+        const user = await User.findOne({
+            $or: [
+                { email: username },
+                { username }
+            ]
+        });
+
 
         if (!user) {
             return res.status(200).json({
                 sucess: false,
-                message: "user not found"
+                message: "Invalid Username or Password"
+            })
+        }
+
+
+        const isMatch = await bcrypt.compare(password, user.password)
+        if (!isMatch) {
+            return res.status(200).json({
+                sucess: false,
+                message: "Invalid Username or Password"
             })
         }
         if (user.isLogged) {
@@ -61,22 +71,14 @@ export const authenticateUser = async (req, res) => {
                 message: "Account already logged in another device"
             })
         }
-
-        const isMatch = await bcrypt.compare(password, user.password)
-        if (!isMatch) {
-            return res.status(200).json({
-                sucess: false,
-                message: "invalid credentials"
-            })
-        }
         user.isLogged = true
-       await user.save()
+        await user.save()
         const token = await generateToken(user._id)
         return res.status(200).json({
             sucess: true,
             message: "user authenticated",
             token,
-            user_id: user._id
+            user
         })
     }
     catch (err) {
@@ -96,7 +98,8 @@ export const logoutuser = async (req, res) => {
         const user = await User.findOne({
             $or: [
                 { _id: mongoose.Types.ObjectId.isValid(_id) ? _id : null },
-                { username }
+                { username },
+                { email: username }
             ]
         });
 
@@ -107,17 +110,148 @@ export const logoutuser = async (req, res) => {
             })
         }
         user.isLogged = false
-       await user.save() //error fix
+        await user.save() //error fix
         return res.json({
             sucess: true,
             message: "user logout sucessfull"
         })
     }
-    catch(err){
+    catch (err) {
         return res.status(200).json({
-            sucess:false,
-            message:"server error"
+            sucess: false,
+            message: "server error"
         })
     }
 
 }
+
+export const isvaliduser = async (req, res) => {
+    try {
+        const { token } = req.body
+        const data = await signToken(token)
+
+        if (!data) {
+            return res.json({
+                sucess: false,
+                message: "Not a Valid token"
+            })
+        }
+        const user = await User.findOne({ _id: data }).select("-password");
+
+        return res.json({
+            sucess: true,
+            data: user,
+            message: "User token OK"
+
+        })
+
+    }
+    catch (err) {
+        return res.json({
+            sucess: false,
+            message: "Server Error"
+        })
+    }
+}
+
+
+
+export const getAlladmins = async (req, res) => {
+    try {
+        
+        const { contacts } = req.body;
+
+        if (!contacts || contacts.length === 0) {
+            const users = await User.find({ isAdmin: true }).select("-password");
+            return res.json({
+                success: true,
+                users
+            });
+        }
+
+        const userIds = contacts.map(c => c.userId);
+
+        const users = await User.find({ _id: { $in: userIds } }).select("-password");
+
+        // FIX: Maintain order based on contacts array
+        const finalUsers = userIds.map(id => {
+            const user = users.find(u => String(u._id) === String(id));
+            const match = contacts.find(c => String(c.userId) === String(id));
+
+            return {
+                ...user.toObject(),
+                unreadmessages: match ? match.unreadmessages : 0
+            };
+        });
+
+        return res.json({
+            success: true,
+            users: finalUsers
+        });
+
+    } catch (error) {
+        console.log(error);
+        return res.status(500).json({
+            success: false,
+            message: "Server error"
+        });
+    }
+};
+
+
+
+// Route for user searching 
+
+export const searchuser = async (req, res) => {
+
+    try {
+        const { username } = req.body;
+
+        if (!username) {
+            return res.status(400).json({ message: "Username query is required" });
+        }
+
+        // Case-insensitive regex search
+        const users = await User.find({
+            username: { $regex: username, $options: "i" },
+        }).select("-password").limit(10).sort({ username: 1 });
+
+        res.status(200).json(users);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ message: "Server error" });
+    }
+}
+
+export const clearUnread = async (req, res) => {
+    try {
+   
+        const { userone, usertwo } = req.body;
+
+        const result = await User.updateOne(
+            {
+                username: userone,
+                "contacts.userId": usertwo
+            },
+            {
+                $set: { "contacts.$.unreadmessages": 0 }
+            }
+        );
+
+        const mainuser = await User.findOne({username : userone})
+    
+
+        return res.json({
+            success: true,
+            message: "Unread messages cleared",
+            contacts: mainuser.contacts
+        });
+
+    } catch (error) {
+        console.log(error);
+        return res.status(500).json({
+            success: false,
+            message: "Server error"
+        });
+    }
+};
