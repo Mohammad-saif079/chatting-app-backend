@@ -158,7 +158,7 @@ export const isvaliduser = async (req, res) => {
 
 export const getAlladmins = async (req, res) => {
     try {
-        
+
         const { contacts } = req.body;
 
         if (!contacts || contacts.length === 0) {
@@ -225,7 +225,8 @@ export const searchuser = async (req, res) => {
 
 export const clearUnread = async (req, res) => {
     try {
-   
+        console.log(req.body)
+
         const { userone, usertwo } = req.body;
 
         const result = await User.updateOne(
@@ -238,8 +239,8 @@ export const clearUnread = async (req, res) => {
             }
         );
 
-        const mainuser = await User.findOne({username : userone})
-    
+        const mainuser = await User.findOne({ username: userone })
+
 
         return res.json({
             success: true,
@@ -255,3 +256,18 @@ export const clearUnread = async (req, res) => {
         });
     }
 };
+
+export const updateuserprofile = async (req, res) => {
+    try {
+
+        const profilepath = req.file ? req.file.path : null;
+        console.log("Profile Path:", profilepath);
+        return res.json({
+            mesage: "file receiving"
+        })
+
+    } catch (error) {
+        console.error("Error updating profile:", error);
+        res.status(500).json({ message: "Internal server error" });
+    }
+}
