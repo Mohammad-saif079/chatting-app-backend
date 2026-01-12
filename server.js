@@ -191,7 +191,7 @@ io.on("connection", async (socket) => {
 
         const receiving_user = await User.findOne({ username: data.to.username })
 
-      
+
 
         const socketid = onlineUsers[data.to.username]
         io.to(socketid).emit("ReceiveMsg", {
@@ -207,17 +207,41 @@ io.on("connection", async (socket) => {
         })
     })
 
+    socket.on("typing", (data) => {
+        console.log("typing event received",data.to)
+        const socketid = onlineUsers[data.to]
+        io.to(socketid).emit("typingResponse", {
+            username: socket.user.username
+        })
+    })
+
+    socket.on("stopTyping", (data) => {
+        console.log("stop typing event received",data.to)
+        const socketid = onlineUsers[data.to]
+        io.to(socketid).emit("stopTypingResponse", {
+            username: socket.user.username  
+        })
+    })
 
     socket.on("disconnect", async () => {
         io.emit("userStatus", {
             type: "disconnect",
             username: socket.user.username
-        })
+        });
+
         delete onlineUsers[socket.user.username];
-        const userdata = await User.findOne({ _id: socket.user._id })
-        userdata.status = false;
-        userdata.lastSeen = new Date()
-        await userdata.save()
+
+        // single DB operation (no findOne + save)
+        await User.updateOne(
+            { _id: socket.user._id },
+            {
+                $set: {
+                    status: false,
+                    lastSeen: new Date()
+                }
+            }
+        );
+
 
     });
 });

@@ -2,7 +2,9 @@ import User from "../models/User.model.js"
 import bcrypt from "bcrypt"
 import { generateToken } from "../utils/genToken.js"
 import { signToken } from "../utils/signToken.js";
+import uploadLocalFileToCloudinary from "../utils/uploadProfile.js";
 import mongoose from "mongoose";
+import fs from "fs"
 
 export const createUser = async (req, res) => {
     try {
@@ -259,11 +261,40 @@ export const clearUnread = async (req, res) => {
 
 export const updateuserprofile = async (req, res) => {
     try {
+        const { userid, updatefullname, updatebio } = req.body;
+        const updateData = {};
 
-        const profilepath = req.file ? req.file.path : null;
-        console.log("Profile Path:", profilepath);
+        if (updatefullname && updatefullname.trim() !== "") {
+            updateData.fullname = updatefullname;
+        }
+        if (updatebio && updatebio.trim() !== "") {
+            updateData.bio = updatebio;
+        }
+        if (req.file) {
+            const profilepath = req.file ? req.file.path : null;
+            const { url } = await uploadLocalFileToCloudinary(
+                profilepath,
+                "ChatAppProfiles"
+            );
+
+            updateData.profilePic = url;
+            // Optionally, delete the local file after upload
+            fs.unlinkSync(profilepath);
+        }
+
+        const user = await User.findByIdAndUpdate(
+            userid,
+            { $set: updateData },
+            { new: true }
+        ).select("-password");
+
+        console.log(user)
+
+
         return res.json({
-            mesage: "file receiving"
+            sucess : true,
+            user,
+            mesage: "updation sucessfull"
         })
 
     } catch (error) {
