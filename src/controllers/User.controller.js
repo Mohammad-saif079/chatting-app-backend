@@ -192,7 +192,7 @@ export const getAlladmins = async (req, res) => {
         });
 
     } catch (error) {
-        console.log(error);
+   
         return res.status(500).json({
             success: false,
             message: "Server error"
@@ -227,7 +227,7 @@ export const searchuser = async (req, res) => {
 
 export const clearUnread = async (req, res) => {
     try {
-        console.log(req.body)
+
 
         const { userone, usertwo } = req.body;
 
@@ -251,7 +251,7 @@ export const clearUnread = async (req, res) => {
         });
 
     } catch (error) {
-        console.log(error);
+   
         return res.status(500).json({
             success: false,
             message: "Server error"
@@ -260,8 +260,10 @@ export const clearUnread = async (req, res) => {
 };
 
 export const updateuserprofile = async (req, res) => {
+
     try {
-        const { userid, updatefullname, updatebio } = req.body;
+     
+        const { userid, updatefullname, updatebio,removepfp } = req.body;
         const updateData = {};
 
         if (updatefullname && updatefullname.trim() !== "") {
@@ -270,6 +272,10 @@ export const updateuserprofile = async (req, res) => {
         if (updatebio && updatebio.trim() !== "") {
             updateData.bio = updatebio;
         }
+        if (removepfp && removepfp === "true") {
+            updateData.profilePic = "default";
+        }
+
         if (req.file) {
             const profilepath = req.file ? req.file.path : null;
             const { url } = await uploadLocalFileToCloudinary(
@@ -288,7 +294,7 @@ export const updateuserprofile = async (req, res) => {
             { new: true }
         ).select("-password");
 
-        console.log(user)
+  
 
 
         return res.json({

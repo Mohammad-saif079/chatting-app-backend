@@ -16,6 +16,7 @@ import {
 import upload from "../middleware/MulterMiddleware.js"
 
 import express from "express";
+import { isAuthenticated } from "../middleware/AuthMiddleware.js";
 
 const router = express.Router();
 
@@ -28,10 +29,10 @@ router.post(
 
 router.post("/authuser", authenticateUser);
 router.post("/logout", logoutuser);
-router.post("/valid", isvaliduser)
-router.post("/alladmins", getAlladmins)
-router.post("/searchuser", searchuser)
-router.post("/clearunread", clearUnread)
+router.post("/valid",isAuthenticated, isvaliduser)
+router.post("/alladmins", isAuthenticated, getAlladmins)
+router.post("/searchuser",isAuthenticated, searchuser)
+router.post("/clearunread",isAuthenticated, clearUnread)
 
 router.post("/updateprofile", upload.single("profilePic"), updateuserprofile);
 

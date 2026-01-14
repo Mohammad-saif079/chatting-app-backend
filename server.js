@@ -208,7 +208,7 @@ io.on("connection", async (socket) => {
     })
 
     socket.on("typing", (data) => {
-        console.log("typing event received",data.to)
+    
         const socketid = onlineUsers[data.to]
         io.to(socketid).emit("typingResponse", {
             username: socket.user.username
@@ -216,7 +216,7 @@ io.on("connection", async (socket) => {
     })
 
     socket.on("stopTyping", (data) => {
-        console.log("stop typing event received",data.to)
+       
         const socketid = onlineUsers[data.to]
         io.to(socketid).emit("stopTypingResponse", {
             username: socket.user.username  
